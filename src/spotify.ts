@@ -126,16 +126,27 @@ export const getAllPlaylistTracks = async (id: string): Promise<Track[]> => {
     .filter((track): track is Track => Boolean(track && track.type === 'track' && track.id));
 };
 
+// Spotify restricted the audio-features endpoint in late 2024: apps without
+// extended access get a 403. Once that happens, stop asking for this session.
+let audioFeaturesUnavailable = false;
+
 /**
- * Audio features for up to any number of tracks (batched 100 per request).
- * Spotify restricted this endpoint for many apps in late 2024, so callers
- * should treat a rejection as "feature unavailable", not as a fatal error.
+ * Audio features for any number of tracks (batched 100 per request).
+ * Resolves to an empty array if the endpoint isn't available to this app.
  */
 export const getAudioFeatures = async (trackIds: string[]): Promise<AudioFeatures[]> => {
+  if (audioFeaturesUnavailable || trackIds.length === 0) return [];
+
   const results: AudioFeatures[] = [];
-  for (let i = 0; i < trackIds.length; i += 100) {
-    const batch = await sdk.tracks.audioFeatures(trackIds.slice(i, i + 100));
-    results.push(...batch.filter(Boolean));
+  try {
+    for (let i = 0; i < trackIds.length; i += 100) {
+      const batch = await sdk.tracks.audioFeatures(trackIds.slice(i, i + 100));
+      results.push(...batch.filter(Boolean));
+    }
+  } catch (e) {
+    audioFeaturesUnavailable = true;
+    console.info('Audio features are not available to this Spotify app; track sorting is disabled.', e);
+    return [];
   }
   return results;
 };

@@ -18,8 +18,8 @@ const Playlist = () => {
   const playlistState = useAsync(() => getPlaylistById(id), [id]);
   const tracksState = useAsync(() => getAllPlaylistTracks(id), [id]);
 
-  // Audio features power sorting only. Spotify restricts this endpoint for many
-  // apps, so if it fails we hide the sort control instead of showing an error.
+  // Audio features power sorting only. getAudioFeatures resolves to [] when
+  // Spotify doesn't allow this app to use them, which hides the sort control.
   const featuresState = useAsync(async () => {
     if (tracksState.status !== 'success') return null;
     return getAudioFeatures(tracksState.data.map(track => track.id));
