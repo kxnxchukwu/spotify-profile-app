@@ -1,8 +1,12 @@
 # Spotify Profile
 
-A web app for visualizing your personalized Spotify data: your profile, top artists and top tracks over three time ranges, and your playlists, with tracks sortable by audio features.
+A web app for visualizing your personalized Spotify data: your profile, top artists and top tracks over three time ranges, and your playlists.
 
 Originally built following the "Build a Spotify Connected App" newline course by [Brittany Chiang](https://github.com/bchiang7), since modernized.
+
+**Live app:** [music.kenechukwu.dev](https://music.kenechukwu.dev)
+
+> The app's Spotify integration is in development mode, so only Spotify accounts added to its allowlist can log in.
 
 ![screenshot of main app](https://res.cloudinary.com/kxnxchukwu/image/upload/v1642430490/og_sm41dy.png)
 
@@ -76,4 +80,4 @@ Set `VITE_SPOTIFY_CLIENT_ID` at build time and configure the host to fall back t
 ## Spotify API notes
 
 - **Development mode:** until an app is granted extended quota, only Spotify users you add under **User Management** in the dashboard can log in. Others will get an error from Spotify.
-- **Audio features:** Spotify restricted the audio-features endpoint for many apps in late 2024. If it isn't available to your app, the playlist page simply hides the "Sort tracks" control.
+- **Audio features:** Spotify restricted the audio-features endpoint in late 2024 to apps with extended quota. Without it, the playlist page hides the "Sort tracks" control (by danceability, tempo and energy). This is the case for the live app.
