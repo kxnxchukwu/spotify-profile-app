@@ -1,67 +1,79 @@
-# Spotify Connected App
+# Spotify Profile
 
-End product of the "Build a Spotify Connected App" newline course by [Brittany Chiang](https://github.com/bchiang7)
+A web app for visualizing your personalized Spotify data: your profile, top artists and top tracks over three time ranges, and your playlists, with tracks sortable by audio features.
 
-# Links
-- **Main App**: [here](https://spotifyprofile-app.herokuapp.com/)
-
-### Technologies
-- **React**
-- **Express**
-- **Spotify API**
-- **Styled Components**
+Originally built following the "Build a Spotify Connected App" newline course by [Brittany Chiang](https://github.com/bchiang7), since modernized.
 
 ![screenshot of main app](https://res.cloudinary.com/kxnxchukwu/image/upload/v1642430490/og_sm41dy.png)
 
-## Local Installation & Set Up
+### Technologies
 
-1. Register a Spotify App in your [Spotify Developer Dashboard](https://developer.spotify.com/dashboard/) and add `http://localhost:8888/callback` as a Redirect URI in the app settings
+- **React 19** + **TypeScript**, built with **Vite**
+- **React Router**
+- **Styled Components**
+- **Spotify Web API** via the official [`@spotify/web-api-ts-sdk`](https://github.com/spotify/spotify-web-api-ts-sdk)
 
-2. Create a `.env` file at the root of the project based on `.env.example` and add your unique `CLIENT_ID` and `CLIENT_SECRET` from the Spotify dashboard
+### How login works
 
-3. Ensure [nvm](https://github.com/nvm-sh/nvm) and [npm](https://www.npmjs.com/) are installed globally
+The app uses Spotify's [Authorization Code with PKCE](https://developer.spotify.com/documentation/web-api/tutorials/code-pkce-flow) flow, which runs entirely in the browser. There is **no backend and no client secret**: the app is a static site that can be hosted anywhere. Tokens are kept in `localStorage` and refreshed automatically.
 
-4. Install the correct version of Node
+## Local setup
 
-    ```shell
-    nvm install
-    ```
+1. In the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard/), open (or create) your app and add this **Redirect URI**:
 
-5. Install dependencies
-
-    ```shell
-    npm install
-    ```
-
-6. Run the React app on <http://localhost:3000> and the Node server on <http://localhost:8888>
-
-    ```shell
-    npm start
-    ```
-
-## Deploying to Heroku with Git
-
-1. Create a [Heroku](https://www.heroku.com/) app
-
-2. Add your Heroku app as a git remote
-
-    ```shell
-    heroku git:remote -a your-app-name
-    ```
-
-3. Add `http://your-app-name.herokuapp.com/callback` as a Redirect URI in your Spotify app's settings
-
-4. In your app's **Settings** tab in the Heroku dashboard, add [config vars](https://devcenter.heroku.com/articles/config-vars#using-the-heroku-dashboard).
-
-   Based on the values in your `.env` file, the `CLIENT_ID`, `CLIENT_SECRET`, `REDIRECT_URI`, and `FRONTEND_URI` key value pairs. Make sure to replace the `localhost` URLs with your heroku app's URL.
-
-   ```env
-   REDIRECT_URI: http://your-app-name.herokuapp.com/callback
-   FRONTEND_URI: http://your-app-name.herokuapp.com
+   ```
+   http://127.0.0.1:5173/
    ```
 
-5. Push to Heroku
+   Spotify no longer accepts `localhost` redirect URIs, only the loopback address `127.0.0.1`. The dev server is configured to run there.
 
-    ```shell
-    git push heroku main
-    ```
+2. Copy `.env.example` to `.env` and set your app's **Client ID** (no secret needed):
+
+   ```shell
+   cp .env.example .env
+   ```
+
+3. Use the Node version in `.nvmrc` (22) and install dependencies:
+
+   ```shell
+   nvm install
+   npm install
+   ```
+
+4. Start the dev server and open <http://127.0.0.1:5173>:
+
+   ```shell
+   npm run dev
+   ```
+
+### Scripts
+
+| Command             | What it does                                 |
+| ------------------- | -------------------------------------------- |
+| `npm run dev`       | Start the dev server                         |
+| `npm run build`     | Type-check and build to `dist/`              |
+| `npm run preview`   | Serve the production build locally           |
+| `npm run typecheck` | Type-check only                              |
+| `npm test`          | Run unit tests                               |
+
+## Deploying
+
+The build output in `dist/` is a static site. Any static host works; Netlify is set up out of the box.
+
+### Netlify
+
+1. Create a new site from this GitHub repo.
+2. Build command: `npm run build`. Publish directory: `dist`.
+3. Add the environment variable `VITE_SPOTIFY_CLIENT_ID`.
+4. In the Spotify dashboard, add your site's URL as a Redirect URI, with the trailing slash, e.g. `https://your-site.netlify.app/`. Spotify requires HTTPS for non-loopback URIs.
+
+`public/_redirects` makes Netlify serve the app for deep links like `/playlists/123`.
+
+### Other hosts
+
+Set `VITE_SPOTIFY_CLIENT_ID` at build time and configure the host to fall back to `index.html` for unknown paths (single-page app routing). If the app can't be served from the domain root, set `VITE_SPOTIFY_REDIRECT_URI` to match what you registered with Spotify.
+
+## Spotify API notes
+
+- **Development mode:** until an app is granted extended quota, only Spotify users you add under **User Management** in the dashboard can log in. Others will get an error from Spotify.
+- **Audio features:** Spotify restricted the audio-features endpoint for many apps in late 2024. If it isn't available to your app, the playlist page simply hides the "Sort tracks" control.
