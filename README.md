@@ -1,4 +1,6 @@
-# Spotify Profile
+# Listening Profile
+
+An unofficial, open-source viewer for your Spotify listening stats. Not affiliated with or endorsed by Spotify.
 
 A web app for visualizing your personalized Spotify data: your profile, top artists and top tracks over three time ranges, and your playlists.
 
